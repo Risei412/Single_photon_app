@@ -1,0 +1,53 @@
+{
+  "teacher": "src/model.js",
+  "shapes": [
+    "square",
+    "gaussian"
+  ],
+  "gridPerShape": [
+    6,
+    9,
+    5
+  ],
+  "bandwidthInGridSpacings": 2.05,
+  "sampleCountsBothShapes": {
+    "training": 5656,
+    "validation": 1572,
+    "test": 2760
+  },
+  "units": "absolute probability; multiply by 100 for percentage points",
+  "outputOrder": [
+    "P0",
+    "P1",
+    "P>=2"
+  ],
+  "test": {
+    "meanAbsolute": 0.0006284218743890053,
+    "maxAbsolute": 0.009111885305935097,
+    "perOutputMax": [
+      0.009111885305935097,
+      0.0052924988187582345,
+      0.0043399531293137755
+    ]
+  },
+  "byShape": {
+    "square": {
+      "meanAbsolute": 0.00042226439764888815,
+      "maxAbsolute": 0.004008082241590878,
+      "perOutputMax": [
+        0.004008082241590878,
+        0.003365606814529576,
+        0.0022774453837112185
+      ]
+    },
+    "gaussian": {
+      "meanAbsolute": 0.0008345793511291223,
+      "maxAbsolute": 0.009111885305935097,
+      "perOutputMax": [
+        0.009111885305935097,
+        0.0052924988187582345,
+        0.0043399531293137755
+      ]
+    }
+  }
+}

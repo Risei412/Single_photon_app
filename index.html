@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>単一光子放出のAI予測</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <script defer src="src/model.js"></script>
+  <script defer src="src/ai-model.js"></script>
+  <script defer src="src/flow.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="topline">
+        <span class="brand"><span class="mark" aria-hidden="true"></span>Photon Lab</span>
+        <div class="language" role="group" data-aria="language" aria-label="表示言語">
+          <button type="button" lang="ja" data-lang="ja" aria-pressed="true">日本語</button>
+          <button type="button" lang="en" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <h1 data-text="title">単一光子放出のAI予測</h1>
+      <p class="intro" data-text="intro">パルスの条件を変えて、二準位発光体が放出する光子の数をAIで予測し、物理モデルの計算値と比較できます。</p>
+    </header>
+    <noscript>計算には JavaScript を有効にしてください。 Enable JavaScript to run the simulation.</noscript>
+    <div class="workspace">
+      <section class="panel controls" aria-labelledby="inputs-title">
+        <h2 id="inputs-title" data-text="inputs">パルスと発光体</h2>
+        <form id="settings" novalidate>
+          <div class="shape">
+            <label for="shape" data-text="shape">パルス形状</label>
+            <select id="shape">
+              <option value="square" data-text="square">矩形</option>
+              <option value="gaussian" data-text="gaussian">ガウス</option>
+            </select>
+          </div>
+          <div class="parameter">
+            <div class="parameter-head">
+              <label for="duration" data-text="duration">パルス幅</label>
+              <div class="entry"><input type="number" id="duration" min="0.1" max="3" step="any" value="1" required aria-describedby="duration-hint"><span aria-hidden="true">τ</span></div>
+            </div>
+            <input type="range" id="duration-slider" min="0.1" max="3" step="0.01" value="1" data-aria="duration" aria-label="パルス幅" aria-describedby="duration-hint">
+            <p class="hint" id="duration-hint">矩形パルスの全幅を放射寿命 τ で指定（0.1〜3）</p>
+          </div>
+          <div class="parameter">
+            <div class="parameter-head">
+              <label for="area" data-text="area">パルス面積</label>
+              <div class="entry"><input type="number" id="area" min="0" max="2" step="any" value="1" required aria-describedby="area-hint"><span aria-hidden="true">π</span></div>
+            </div>
+            <input type="range" id="area-slider" min="0" max="2" step="0.01" value="1" data-aria="area" aria-label="パルス面積" aria-describedby="area-hint">
+            <p class="hint" id="area-hint" data-text="areaHint">π を単位に指定（0〜2）</p>
+          </div>
+          <div class="parameter">
+            <div class="parameter-head">
+              <label for="dephasing" data-text="dephasing">純粋位相緩和率</label>
+              <div class="entry"><input type="number" id="dephasing" min="0" max="1" step="any" value="0" required aria-describedby="dephasing-hint"><span aria-hidden="true">Γ</span></div>
+            </div>
+            <input type="range" id="dephasing-slider" min="0" max="1" step="0.01" value="0" data-aria="dephasing" aria-label="純粋位相緩和率" aria-describedby="dephasing-hint">
+            <p class="hint" id="dephasing-hint" data-text="dephasingHint">放射減衰率 Γ = 1/τ を単位に指定（0〜1）</p>
+          </div>
+          <button type="reset" class="reset" data-text="reset">初期値に戻す</button>
+        </form>
+      </section>
+      <section class="panel results" aria-labelledby="results-title">
+        <h2 id="results-title" data-text="results">AIが予測した光子数分布</h2>
+        <p class="sub" data-text="resultsHint">パルス終了後の緩和を含む、1パルスあたりの確率</p>
+        <figure class="probability-flow">
+          <svg id="photon-flow" viewBox="0 0 400 212" role="img"></svg>
+          <figcaption>
+            <span data-text="flowHint">流れの太さが、各結果の予測確率を表します。</span>
+            <button type="button" id="flow-motion" aria-controls="photon-flow">動きを止める</button>
+            <span id="flow-reference-key" data-text="overlayHint" hidden>薄い輪郭は物理ソルバーで求めた確率を表します。</span>
+          </figcaption>
+        </figure>
+        <dl class="distribution" aria-live="polite" aria-atomic="true">
+          <div class="row zero"><dt><span class="key" aria-hidden="true"></span><span data-text="zero">0光子</span></dt><dd id="out-p0">—</dd></div>
+          <div class="row single"><dt><span class="key" aria-hidden="true"></span><span data-text="one">1光子</span></dt><dd id="out-p1">—</dd></div>
+          <div class="row multiple"><dt><span class="key" aria-hidden="true"></span><span data-text="many">2光子以上</span></dt><dd id="out-pMulti">—</dd></div>
+        </dl>
+        <p class="error" id="status" role="status"></p>
+        <details id="compare" class="compare">
+          <summary id="compare-toggle" data-text="compare">物理モデルの計算値と比較する</summary>
+          <table>
+            <thead><tr><th scope="col" data-text="count">光子数</th><th scope="col" data-text="estimate">AI予測</th><th scope="col" data-text="direct">直接計算</th><th scope="col" data-text="difference">差</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td id="ai-p1">—</td><td id="ref-p1">—</td><td id="diff-p1">—</td></tr>
+              <tr><th scope="row">0</th><td id="ai-p0">—</td><td id="ref-p0">—</td><td id="diff-p0">—</td></tr>
+              <tr><th scope="row">≥ 2</th><td id="ai-pMulti">—</td><td id="ref-pMulti">—</td><td id="diff-pMulti">—</td></tr>
+            </tbody>
+          </table>
+          <p class="sub" data-text="differenceHint">差は「AI予測 − 直接計算」で、単位はパーセントポイントです。</p>
+        </details>
+      </section>
+    </div>
+    <details>
+      <summary data-text="model">AIの学習方法と物理モデル</summary>
+      <p data-text="trainingText">AIは、一般的な二準位発光体の物理モデルで生成した合成データだけを学習したニューラルネットワークです。AI予測も物理モデルの直接計算も、このブラウザー内で実行します。</p>
+      <p data-text="modelText">発光体は基底状態から出発し、共鳴パルスで励起されます。放射減衰による光子を数え、励起が完全に緩和するまで集計します。各パルスは独立で、確率は集光・検出前の放出光子についての値です。</p>
+    </details>
+  </main>
+</body>
+</html>
